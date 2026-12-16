@@ -11,7 +11,7 @@
 
 **Embedding Sentinel-2 and Sentinel-1 with a Little Help of AlphaEarth**
 
-> 📄 **Official paper coming soon.** The write-up (architecture, evaluation on 6,250 test tiles, modality attribution, multi-temporal aggregation) will be published on **EarthArXiv** shortly. Working draft available as a local PDF: [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf).
+> 📄 **Paper:** [arXiv:ARXIV_ID](https://arxiv.org/abs/ARXIV_ID) (PDF copy: [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf)). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
 
 ---
 
@@ -72,12 +72,12 @@ Output is `(H, W, 64) float32`, L2-normalised per pixel. `H` and `W` can be anyt
 ### Input gotchas
 
 - **S2 band order matters.** The 10 m bands come first, then 20 m: `[B02, B03, B04, B08, B05, B06, B07, B11, B12]`. Any other order silently produces garbage embeddings. If you fetch from a STAC source that returns bands in their native order (`B01, B02, …`), you must reorder before passing in.
-- **L1C and L2A are NOT interchangeable.** They are handled by separate encoders and represent distinct processing levels (top-of-atmosphere vs surface reflectance). The default **curriculum (flagship)** model handles any subset (single L1C, single L2A, both, or neither) gracefully. The **peak-quality** variants (`betaearth-segformer-film` = reinit, `betaearth-segformer-film-hilr`, `betaearth-segformer-film-scratch`) were trained with **L1C + L2A jointly** and drop ~32 % cos sim if only one processing level is provided.
+- **L1C and L2A are NOT interchangeable.** They are handled by separate encoders and represent distinct processing levels (top-of-atmosphere vs surface reflectance). The default **curriculum (flagship)** model handles any subset (single L1C, single L2A, both, or neither) gracefully. The **peak-quality** variants (`betaearth-segformer-film` = reinit, `betaearth-segformer-film-hilr`, `betaearth-segformer-film-scratch`) were trained with all four modalities present; provide both L1C and L2A.
 - **Raw DN values, not reflectance.** S2 normalisation happens inside the model — pass the uint16 DN as-is.
 - **S1 must be linear power, not dB.** Planetary Computer's `sentinel-1-rtc` collection returns linear power by default. If you have GRD-dB data (e.g. from SNAP), convert first: `linear = 10 ** (db / 10)`. Typical linear-power magnitudes are ~0.01–200; `predict()` handles the dB conversion and clipping internally.
 - **DEM in metres, not pre-normalised.** Pass the raw elevation array (COP-DEM GLO-30 output). `predict()` applies per-input min-max rescaling internally. If you already have DEM rescaled to `[0, 1]`, pass `normalise=False` to `predict()`.
 - **Shape convention.** All spatial inputs are channel-first `(C, H, W)` — consistent with torch conventions but opposite of common remote-sensing `(H, W, C)` rasters.
-- **Tiling is automatic.** `predict()` uses a 224 px tile with 112 px overlap (trapezoidal blending) by default — matches the paper's eval pipeline and gives seam-free PCA-RGB previews on low-variance scenes (arid, water, snow). Override with `tile_size=...` / `overlap=...` if you want a different stitch; `overlap=32` is ~3× faster but can show visible seams on uniform surfaces. Anything below 224 px total will fail.
+- **Tiling is automatic.** `predict()` uses a 224 px tile with 112 px overlap (trapezoidal blending) by default — the setting used for the paper's Table II — and gives seam-free PCA-RGB previews on low-variance scenes (arid, water, snow). Override with `tile_size=...` / `overlap=...` if you want a different stitch; `overlap=32` is ~2.3× faster but can show visible seams on uniform surfaces. Anything below 224 px total will fail.
 
 **Try in 30 seconds on Colab** — pick the notebook that matches your use case:
 
@@ -163,48 +163,46 @@ We release **8 model variants** spanning different trade-offs between quality, p
 
 ### Main results (full 6,250-tile test set)
 
-> **Preliminary results from the first preprint version.** Numbers match the working draft ([`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf), Table II) — full test set; own-probe LULC. Subject to revision once the paper goes live on EarthArXiv and in subsequent versions as evaluation is expanded.
+> Values from the paper (arXiv:ARXIV_ID, Table II): full 6,250-tile test set, 112 px overlap, all-zero AEF target vectors (1.2% of test pixels) excluded. LULC is own-probe linear-probe accuracy on IO-LULC, fitted on 70% of test tiles and evaluated on the other 30% (split by whole tile, mean of 5 seeds).
 
 | Model | Test Cos Sim | Std | LULC Acc | Model Size | Inputs |
 |---|:---:|:---:|:---:|---:|---|
-| **SF curriculum (flagship)** | **0.873** | 0.109 | 0.833 | 104.8M | **Any subset** of S2/S1/DEM + DOY |
-| SF frozen+FiLM (reinit) | **0.883** | 0.106 | 0.836 | 104.8M | S2 L1C+L2A, S1, DEM, DOY |
-| SF frozen+FiLM (hilr) | 0.883 | 0.107 | 0.838 | 104.8M | S2 L1C+L2A, S1, DEM, DOY |
-| SF from-scratch+FiLM | 0.883 | 0.105 | 0.835 | 104.8M | S2 L1C+L2A, S1, DEM, DOY |
-| SF no FiLM (baseline) | 0.875 | 0.110 | 0.838 | 104.8M | S2 L1C+L2A, S1, DEM |
-| DINOv3 ViT-L/16 | 0.873 | 0.109 | **0.840** | 304M | 6 primitives + DOY |
-| DINOv3 ViT-S/16 | 0.862 | 0.112 | 0.836 | 24M | 6 primitives + DOY |
-| SF RGB-only+FiLM | 0.834 | 0.128 | 0.823 | 26.3M | S2 RGB, DOY |
-| *Real AlphaEarth (reference)* | *---* | *---* | *0.856* | --- | --- |
+| **SF curriculum (flagship)** | 0.886 | 0.077 | 0.831 | 104.8M | **Any subset** of S2/S1/DEM + DOY |
+| SF frozen+FiLM (reinit) | 0.897 | 0.072 | 0.833 | 104.8M | S2 L1C+L2A, S1, DEM, DOY |
+| SF frozen+FiLM (hilr) | 0.896 | 0.073 | 0.835 | 104.8M | S2 L1C+L2A, S1, DEM, DOY |
+| SF from-scratch+FiLM | 0.896 | 0.071 | 0.834 | 104.8M | S2 L1C+L2A, S1, DEM, DOY |
+| SF no FiLM (baseline) | 0.889 | 0.078 | 0.836 | 104.8M | S2 L1C+L2A, S1, DEM |
+| DINOv3 ViT-L/16 | 0.879 | 0.081 | **0.837** | 304M | 6 primitives + DOY |
+| DINOv3 ViT-S/16 | 0.868 | 0.087 | 0.832 | 24M | 6 primitives + DOY |
+| SF RGB-only+FiLM | 0.847 | 0.105 | 0.821 | 26.3M | S2 RGB, DOY |
+| *Real AlphaEarth (reference)* | *---* | *---* | *0.849* | --- | --- |
 
 ### Single-modality performance (curriculum flagship, test set)
 
-> **Preliminary — working draft.** Values match the preprint Table III (curriculum on the full 6,250-tile test set). See [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf).
+> Values from the paper (arXiv:ARXIV_ID, Table III): curriculum flagship on the test set, central 224×224 crop of each tile, all-zero AEF targets excluded (n = 6,197 tiles). Because of the crop, "All modalities" differs slightly from the full-tile value in the table above.
 
-The **curriculum** model is the only variant that remains functional under severely reduced inputs:
+The **curriculum** model is the most robust variant under reduced inputs (highest S1-only and DEM-only values; DINOv3 variants reach 0.62 S1-only and 0.48–0.49 DEM-only):
 
 | Input subset | Cosine sim |
 |---|:---:|
-| All modalities | 0.872 |
-| No DEM (S2+S1 only) | 0.854 |
-| No S1 (S2+DEM only) | 0.848 |
-| S2 only | 0.817 |
-| No time (DOY=0) | 0.773 |
-| S1 only | 0.710 |
-| DEM only | 0.541 |
-
-For users with access to only one S2 processing level, separate validation-set measurements give **L1C-only 0.806** and **L2A-only 0.755** (the paper's test-set ablation groups both L1C and L2A together under "S2 only").
+| All modalities | 0.882 |
+| No DEM (S2+S1 only) | 0.864 |
+| No S1 (S2+DEM only) | 0.858 |
+| S2 only | 0.826 |
+| No time (DOY=0) | 0.782 |
+| S1 only | 0.718 |
+| DEM only | 0.548 |
 
 ### Which model should I use?
 
 | Use case | Recommended model | Why |
 |---|---|---|
-| **General use (default)** | SF curriculum (flagship) | Works with any input subset; only variant that stays usable on single-modality inputs (S1-only 0.710, DEM-only 0.541) |
-| **Maximum quality** | SF frozen+FiLM (reinit) | Highest test cos sim (0.883) — requires all 4 modalities |
-| **No timestamp needed** | SF no FiLM (baseline) | Does not consume day-of-year input; reaches 0.875 |
-| **Lightweight / edge** | DINOv3 ViT-S/16 | 24M params, 0.862 test cos sim |
+| **General use (default)** | SF curriculum (flagship) | Works with any input subset; most robust on single-modality inputs (S1-only 0.718, DEM-only 0.548) |
+| **Maximum quality** | SF frozen+FiLM (reinit) | Highest test cos sim (0.897; hilr and from-scratch are within 0.001) — requires all 4 modalities |
+| **No timestamp needed** | SF no FiLM (baseline) | Does not consume day-of-year input; reaches 0.889 |
+| **Lightweight / edge** | DINOv3 ViT-S/16 | 24M params, 0.868 test cos sim |
 | **Minimal data requirements** | SF RGB-only+FiLM | Only needs 3-band S2 RGB + DOY |
-| **Best downstream LULC** | DINOv3 ViT-L/16 | 0.840 own-probe LULC (closest to AEF's 0.856 ceiling) |
+| **Best downstream LULC** | DINOv3 ViT-L/16 | 0.837 own-probe LULC (AEF embeddings: 0.849) |
 | **Research / ablation** | SF frozen+FiLM (hilr), SF from-scratch+FiLM | Alternative training strategies for comparison against the reinit variant |
 
 ### Architecture overview
@@ -228,9 +226,9 @@ All models use **FiLM temporal conditioning** (day-of-year modulation) except th
 
 ### Key findings
 
-- **Temporal conditioning as spectral compensation:** FiLM importance scales inversely with spectral access — RGB-only (22pp) > DINOv3 (18pp) > SegFormer scratch (14pp) > frozen SegFormer (5pp).
-- **Multi-temporal averaging** of 4+ observations improves emulation by up to +13pp over single timestamps, with the benefit biome-dependent (gap-fill wins in boreal regions; S2-only wins in arid/temperate).
-- Predicted embeddings retain **97% of downstream LULC classification accuracy** (own-probe linear probe on IO-LULC) across all full-spectrum variants.
+- **Temporal conditioning:** day-of-year conditioning accounts for 4.6–17.5 pp of cosine similarity (DINOv3 ViT-L 17.5, ViT-S 16.3, SegFormer from-scratch 14.0, curriculum 10.0, frozen SegFormer 4.6–5.2).
+- **Multi-temporal averaging** of all Sentinel-2 scenes in a year improves cosine similarity by 3.0–10.5 pp over a single scene; most of the gain comes from the first four scenes. In the three test cells, S1 gap-filling is best in Estonia and S2-only averaging in Texas and Kazakhstan.
+- Predicted embeddings retain **>97% of downstream LULC classification accuracy** (own-probe linear probe on IO-LULC) across all full-spectrum variants.
 
 ---
 
@@ -249,7 +247,7 @@ All models use **FiLM temporal conditioning** (day-of-year modulation) except th
 
 ## Multi-temporal averaging
 
-Build an annual mosaic by predicting each scene separately and averaging the L2-normalised outputs — saturates at ~4 observations per pixel:
+Build an annual mosaic by predicting each scene separately and averaging the L2-normalised outputs. Most of the gain is reached with four scenes:
 
 ```python
 import numpy as np
@@ -296,10 +294,12 @@ You can watch the episode about BetaEarth here:
 ## Citation
 
 ```bibtex
-@inproceedings{czerkawski2026betaearth,
-  title     = {BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings},
-  author    = {Czerkawski, Mikolaj},
-  year      = {2026}
+@misc{czerkawski2026betaearth,
+  title         = {BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings},
+  author        = {Czerkawski, Mikolaj},
+  year          = {2026},
+  eprint        = {ARXIV_ID},
+  archivePrefix = {arXiv}
 }
 ```
 
