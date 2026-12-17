@@ -11,7 +11,7 @@
 
 **Embedding Sentinel-2 and Sentinel-1 with a Little Help of AlphaEarth**
 
-> 📄 **Paper:** [arXiv:ARXIV_ID](https://arxiv.org/abs/ARXIV_ID) (PDF copy: [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf)). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
+> 📄 **Paper:** [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
 
 ---
 
@@ -163,7 +163,7 @@ We release **8 model variants** spanning different trade-offs between quality, p
 
 ### Main results (full 6,250-tile test set)
 
-> Values from the paper (arXiv:ARXIV_ID, Table II): full 6,250-tile test set, 112 px overlap, all-zero AEF target vectors (1.2% of test pixels) excluded. LULC is own-probe linear-probe accuracy on IO-LULC, fitted on 70% of test tiles and evaluated on the other 30% (split by whole tile, mean of 5 seeds).
+> Values from the paper (Table II): full 6,250-tile test set, 112 px overlap, all-zero AEF target vectors (1.2% of test pixels) excluded. LULC is own-probe linear-probe accuracy on IO-LULC, fitted on 70% of test tiles and evaluated on the other 30% (split by whole tile, mean of 5 seeds).
 
 | Model | Test Cos Sim | Std | LULC Acc | Model Size | Inputs |
 |---|:---:|:---:|:---:|---:|---|
@@ -179,7 +179,7 @@ We release **8 model variants** spanning different trade-offs between quality, p
 
 ### Single-modality performance (curriculum flagship, test set)
 
-> Values from the paper (arXiv:ARXIV_ID, Table III): curriculum flagship on the test set, central 224×224 crop of each tile, all-zero AEF targets excluded (n = 6,197 tiles). Because of the crop, "All modalities" differs slightly from the full-tile value in the table above.
+> Values from the paper (Table III): curriculum flagship on the test set, central 224×224 crop of each tile, all-zero AEF targets excluded (n = 6,197 tiles). Because of the crop, "All modalities" differs slightly from the full-tile value in the table above.
 
 The **curriculum** model is the most robust variant under reduced inputs (highest S1-only and DEM-only values; DINOv3 variants reach 0.62 S1-only and 0.48–0.49 DEM-only):
 
@@ -298,8 +298,7 @@ You can watch the episode about BetaEarth here:
   title         = {BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings},
   author        = {Czerkawski, Mikolaj},
   year          = {2026},
-  eprint        = {ARXIV_ID},
-  archivePrefix = {arXiv}
+  howpublished  = {\url{https://github.com/asterisk-labs/beta-earth}}
 }
 ```
 
