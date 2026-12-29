@@ -1,8 +1,9 @@
 <img width="1897" height="800" alt="beta-final" src="https://github.com/user-attachments/assets/91b2a46c-a142-4eed-99ce-a1b692178146" />
 
 
-[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-b31b1b.svg)](docs/beta_earth_preprint.pdf)
+[![EarthArXiv PDF](https://img.shields.io/badge/EarthArXiv-PDF-b31b1b.svg)](https://eartharxiv.org/repository/object/17068/download/29403/)
 [![DOI](https://img.shields.io/badge/DOI-10.31223%2FX5GN8B-blue)](https://doi.org/10.31223/X5GN8B)
+[![Cite](https://img.shields.io/badge/Cite-BibTeX-informational.svg)](#citation)
 [![Browser Demo](https://img.shields.io/badge/🤗-Browser_Demo-ff9d00)](https://huggingface.co/spaces/asterisk-labs/betaearth)
 [![YouTube Views](https://img.shields.io/youtube/views/1jfJjXWmoto?style=flat&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=1jfJjXWmoto)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/asterisk-labs/beta-earth/blob/main/examples/demo.ipynb)
@@ -12,7 +13,22 @@
 
 **Embedding Sentinel-2 and Sentinel-1 with a Little Help of AlphaEarth**
 
-> 📄 **Paper:** EarthArXiv preprint, [doi:10.31223/X5GN8B](https://doi.org/10.31223/X5GN8B) (PDF copy: [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf)). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
+> 📄 **Paper:** [EarthArXiv preprint (PDF)](https://eartharxiv.org/repository/object/17068/download/29403/) · [doi:10.31223/X5GN8B](https://doi.org/10.31223/X5GN8B) · [Citation info](#citation). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
+
+<details>
+<summary><b>BibTeX</b></summary>
+
+```bibtex
+@misc{czerkawski2026betaearth,
+  title     = {BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings},
+  author    = {Czerkawski, Mikolaj},
+  year      = {2026},
+  publisher = {EarthArXiv},
+  doi       = {10.31223/X5GN8B},
+  url       = {https://doi.org/10.31223/X5GN8B}
+}
+```
+</details>
 
 ---
 
