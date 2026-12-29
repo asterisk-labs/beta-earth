@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use BetaEarth, please cite the preprint below."
+title: BetaEarth
+authors:
+  - family-names: Czerkawski
+    given-names: Mikolaj
+    affiliation: Asterisk Labs
+repository-code: https://github.com/asterisk-labs/beta-earth
+license: CC-BY-4.0
+preferred-citation:
+  type: article
+  title: "BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings"
+  authors:
+    - family-names: Czerkawski
+      given-names: Mikolaj
+      affiliation: Asterisk Labs
+  year: 2026
+  publisher:
+    name: EarthArXiv
+  doi: 10.31223/X5GN8B
+  url: https://doi.org/10.31223/X5GN8B
