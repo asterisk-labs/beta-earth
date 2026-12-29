@@ -2,6 +2,7 @@
 
 
 [![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-b31b1b.svg)](docs/beta_earth_preprint.pdf)
+[![DOI](https://img.shields.io/badge/DOI-10.31223%2FX5GN8B-blue)](https://doi.org/10.31223/X5GN8B)
 [![Browser Demo](https://img.shields.io/badge/🤗-Browser_Demo-ff9d00)](https://huggingface.co/spaces/asterisk-labs/betaearth)
 [![YouTube Views](https://img.shields.io/youtube/views/1jfJjXWmoto?style=flat&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=1jfJjXWmoto)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/asterisk-labs/beta-earth/blob/main/examples/demo.ipynb)
@@ -11,7 +12,7 @@
 
 **Embedding Sentinel-2 and Sentinel-1 with a Little Help of AlphaEarth**
 
-> 📄 **Paper:** [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
+> 📄 **Paper:** EarthArXiv preprint, [doi:10.31223/X5GN8B](https://doi.org/10.31223/X5GN8B) (PDF copy: [`docs/beta_earth_preprint.pdf`](docs/beta_earth_preprint.pdf)). Architecture, evaluation on 6,250 test tiles, modality attribution and multi-temporal aggregation. Extended abstracts were presented at the MORSE workshop (CVPR 2026) and the ISPRS Congress 2026.
 
 ---
 
@@ -295,10 +296,12 @@ You can watch the episode about BetaEarth here:
 
 ```bibtex
 @misc{czerkawski2026betaearth,
-  title         = {BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings},
-  author        = {Czerkawski, Mikolaj},
-  year          = {2026},
-  howpublished  = {\url{https://github.com/asterisk-labs/beta-earth}}
+  title     = {BetaEarth: Emulating Closed-Source Earth Observation Models Through Their Public Embeddings},
+  author    = {Czerkawski, Mikolaj},
+  year      = {2026},
+  publisher = {EarthArXiv},
+  doi       = {10.31223/X5GN8B},
+  url       = {https://doi.org/10.31223/X5GN8B}
 }
 ```
 
